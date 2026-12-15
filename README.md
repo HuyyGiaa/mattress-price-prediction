@@ -52,13 +52,16 @@ mattress-recommender/
 │   ├── cleaning.ipynb
 │   ├── eda.ipynb
 │   └── preprocessing.ipynb
-├── output/                   # Kết quả trực quan hóa dữ liệu (EDA)
+├── output/                   # Biểu đồ xuất ra từ notebook
+│   ├── eda/                  # Biểu đồ phân tích (eda.ipynb)
+│   └── eda_cleaning/         # Biểu đồ phát hiện lỗi dữ liệu (cleaning.ipynb)
 ├── rcm_sys/                  # Mã nguồn chính của Hệ thống gợi ý
 │   ├── app.py                # File thực thi giao diện Streamlit
 │   └── rcm_sys.py            # Lõi logic của hệ thống gợi ý
 ├── src/                      # Các module xử lý lõi (Core modules)
 │   ├── cleaning.py           # Logic làm sạch dữ liệu
 │   ├── data_loader.py        # Hàm hỗ trợ tải dữ liệu
+│   ├── data_quality.py       # Hàm kiểm tra chất lượng dữ liệu
 │   └── preprocessing.py      # Logic tiền xử lý và trích xuất đặc trưng
 ├── .dockerignore             # Cấu hình bỏ qua file khi build Docker
 ├── .gitignore                # Cấu hình bỏ qua file rác khi push Git
@@ -121,3 +124,4 @@ streamlit run rcm_sys/app.py
 ## 👨‍💻 7. Tác giả (Contributors)
 * **Nguyễn Nho Bảo Huy** - GitHub: [@nnbhuy-dev](https://github.com/nnbhuy-dev)
 * **Bùi Đức Gia Huy** - GitHub: [@HuyyGiaa](https://github.com/HuyyGiaa)
+# mattress-price-prediction
