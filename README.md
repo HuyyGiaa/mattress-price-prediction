@@ -51,10 +51,12 @@ mattress-recommender/
 ├── notebooks/                # Môi trường phân tích & thử nghiệm
 │   ├── cleaning.ipynb
 │   ├── eda.ipynb
-│   └── preprocessing.ipynb
+│   ├── preprocessing.ipynb
+│   └── training.ipynb
 ├── output/                   # Biểu đồ xuất ra từ notebook
 │   ├── eda/                  # Biểu đồ phân tích (eda.ipynb)
-│   └── eda_cleaning/         # Biểu đồ phát hiện lỗi dữ liệu (cleaning.ipynb)
+│   ├── eda_cleaning/         # Biểu đồ phát hiện lỗi dữ liệu (cleaning.ipynb)
+│   └── training/             # Biểu đồ kết quả mô hình (training.ipynb)
 ├── rcm_sys/                  # Mã nguồn chính của Hệ thống gợi ý
 │   ├── app.py                # File thực thi giao diện Streamlit
 │   └── rcm_sys.py            # Lõi logic của hệ thống gợi ý
@@ -62,6 +64,7 @@ mattress-recommender/
 │   ├── cleaning.py           # Logic làm sạch dữ liệu
 │   ├── data_loader.py        # Hàm hỗ trợ tải dữ liệu
 │   ├── data_quality.py       # Hàm kiểm tra chất lượng dữ liệu
+│   ├── training.py           # Hàm train và đánh giá mô hình dự đoán giá
 │   └── preprocessing.py      # Logic tiền xử lý và trích xuất đặc trưng
 ├── .dockerignore             # Cấu hình bỏ qua file khi build Docker
 ├── .gitignore                # Cấu hình bỏ qua file rác khi push Git

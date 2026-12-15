@@ -55,3 +55,19 @@ def variation_skus(dataset):
         for _, product in dataset.iterrows() for var in product['variations']
     ]
     return pd.DataFrame(rows).drop_duplicates(['link', 'size', 'thickness'])
+
+
+def same_price_pairs(train_df, test_df, group_col='product_group', min_common=3, min_same=0.6):
+    """
+    Tìm cặp sản phẩm cùng brand, một ở train một ở test, có giá trùng nhau (lệch dưới 0.5%)
+    ở phần lớn kích thước chung. Đó có thể là một nệm bị tách thành hai nhóm khi chia dữ liệu.
+    """
+    keys = ['brand', 'width', 'length', 'thickness']
+    train, test = (df.groupby([group_col] + keys)['price'].median().reset_index()
+                   for df in (train_df, test_df))
+    pairs = train.merge(test, on=keys, suffixes=('_train', '_test'))
+    pairs['same'] = (pairs['price_train'] / pairs['price_test'] - 1).abs() < 0.005
+    result = pairs.groupby([f'{group_col}_train', f'{group_col}_test'])['same'].agg(
+        so_kich_thuoc_chung='size', ti_le_trung_gia='mean').reset_index()
+    return result[(result['so_kich_thuoc_chung'] >= min_common)
+                  & (result['ti_le_trung_gia'] >= min_same)]
