@@ -252,12 +252,14 @@ def parse_size(size_str):
         return float(numbers[0]), float(numbers[1])
     return None, None
 
-def parse_thickness(thickness_str):
+def parse_thickness(thickness_str, max_thickness=50):
     if pd.isna(thickness_str) or \
        str(thickness_str).strip() == "":
         return None
     
     t = str(thickness_str).strip().replace(',', '.')
+    # "7-5cm" là 7.5cm; "9-cm" không bị ảnh hưởng
+    t = re.sub(r'(?<=\d)-(?=\d)', '.', t)
     numbers = re.findall(r'\d+\.?\d*', t)
     
     if not numbers:
@@ -265,13 +267,13 @@ def parse_thickness(thickness_str):
     
     value = float(numbers[0])
     
-    # Nệm thực tế: 3cm - 40cm
-    # Nếu > 40 → khả năng cao bị nhân 10 khi crawl
-    if value > 40:
+    # Nệm dày nhất trong dữ liệu là 41cm (Serta Pedic iBreeze)
+    # Nếu vượt ngưỡng → khả năng cao bị nhân 10 khi crawl ("75cm" là 7.5cm)
+    if value > max_thickness:
         value = value / 10
     
     # Vẫn bất thường sau khi chia → bỏ
-    if value > 40 or value < 1:
+    if value > max_thickness or value < 1:
         return None
     
     return value
@@ -404,3 +406,36 @@ def clean_text(text):
     text = ' '.join(text.split())    # xóa khoảng trắng thừa
     
     return text.strip()
+
+
+def fill_brand_from_name(df, brand):
+    """Điền brand còn thiếu khi tên sản phẩm có ghi rõ thương hiệu đó"""
+    df = df.copy()
+    mask = df['brand'].isna() & df['product_name'].str.contains(
+        rf'\b{re.escape(brand)}\b', case=False, regex=True
+    )
+    df.loc[mask, 'brand'] = brand
+    return df
+
+
+def cap_rating(df, max_rating=5.0):
+    """Đưa rating vượt thang điểm về mức tối đa, giữ nguyên giá trị thiếu"""
+    df = df.copy()
+    df['rating'] = df['rating'].clip(upper=max_rating)
+    return df
+
+
+def accessory_mask(df):
+    """
+    Đánh dấu biến thể là phụ kiện (áo nệm, gối) dựa trên nhãn độ dày gốc.
+    Phải gọi TRƯỚC parse_thickness: sau khi parse, "Áo nệm 5" chỉ còn là 5.0.
+    """
+    return df['thickness'].astype(str).str.contains('áo nệm|gối', case=False, regex=True)
+
+
+def drop_exact_duplicates(df):
+    """
+    Chỉ xóa dòng giống nhau ở MỌI cột (cùng một trang bị crawl nhiều lần).
+    Sản phẩm cùng tên ở website khác vẫn được giữ, vì khác link và có thể khác giá.
+    """
+    return df.drop_duplicates(keep='first').reset_index(drop=True)
