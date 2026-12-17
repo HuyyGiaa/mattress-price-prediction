@@ -50,11 +50,13 @@ mattress-recommender/
 │   └── tfidf_mat.pkl         # Ma trận TF-IDF
 ├── notebooks/                # Môi trường phân tích & thử nghiệm
 │   ├── cleaning.ipynb
-│   ├── eda.ipynb
+│   ├── eda.ipynb            # EDA sau cleaning: thị trường, chọn cột
+│   ├── eda_features.ipynb   # EDA sau preprocessing: kiểm tra feature cho model
 │   ├── preprocessing.ipynb
 │   └── training.ipynb
 ├── output/                   # Biểu đồ xuất ra từ notebook
 │   ├── eda/                  # Biểu đồ phân tích (eda.ipynb)
+│   ├── eda_features/         # Biểu đồ kiểm tra feature (eda_features.ipynb)
 │   ├── eda_cleaning/         # Biểu đồ phát hiện lỗi dữ liệu (cleaning.ipynb)
 │   └── training/             # Biểu đồ kết quả mô hình (training.ipynb)
 ├── rcm_sys/                  # Mã nguồn chính của Hệ thống gợi ý

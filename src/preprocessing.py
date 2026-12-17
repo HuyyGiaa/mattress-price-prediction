@@ -8,11 +8,12 @@ Thứ tự gọi trong preprocessing.ipynb:
 import re
 import unicodedata
 
+import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
-from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.model_selection import GroupKFold, StratifiedGroupKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.utils.validation import check_is_fitted
@@ -21,8 +22,18 @@ TARGET = 'price'
 GROUP = 'product_group'
 NUMERIC_FEATURES = ['thickness', 'width', 'length', 'warranty',
                     'area', 'volume', 'n_materials']
-BINARY_FEATURES = ['is_foldable']
-CATEGORICAL_FEATURES = ['brand', 'material_type', 'firmness']
+# Mỗi vật liệu một cột có/không, để tổ hợp hiếm trong material_type không bị gộp thành "Khác"
+MATERIAL_FLAGS = {
+    'has_latex': 'cao su',
+    'has_foam': 'foam',
+    'has_spring': 'lò xo',
+    'has_cotton': 'bông ép',
+    'has_natural_latex': 'cao su thiên nhiên',
+    'has_synthetic_latex': 'cao su tổng hợp',
+    'has_pocket_spring': 'túi độc lập',
+}
+BINARY_FEATURES = ['is_foldable'] + list(MATERIAL_FLAGS)
+CATEGORICAL_FEATURES = ['brand', 'firmness']
 FEATURES = NUMERIC_FEATURES + BINARY_FEATURES + CATEGORICAL_FEATURES
 
 # Từ chỉ mô tả chất liệu, độ cứng, công nghệ, quảng cáo: không giúp nhận ra dòng sản phẩm.
@@ -63,6 +74,8 @@ def add_features(df):
     df['volume'] = df['area'] * df['thickness'] / 100       # m³
     df['n_materials'] = df['material_type'].str.count(r'\+') + 1
     df['is_foldable'] = df['product_name'].str.contains('gấp|fold', case=False).astype(int)
+    for feature, keyword in MATERIAL_FLAGS.items():
+        df[feature] = df['material_type'].str.contains(keyword, case=False).astype(int)
     return df
 
 
@@ -143,18 +156,72 @@ class RareCategoryGrouper(BaseEstimator, TransformerMixin):
         return list(self.columns)
 
 
-def build_preprocessor(min_products=5):
-    """Điền thiếu + scale cho cột số, gộp nhóm hiếm + One-hot cho cột phân loại. CHỈ fit trên train"""
-    numeric = Pipeline([
-        ('impute', SimpleImputer(strategy='median')),
-        ('scale', StandardScaler()),
-    ])
-    categorical = Pipeline([
-        ('group_rare', RareCategoryGrouper(CATEGORICAL_FEATURES, min_products=min_products)),
-        ('onehot', OneHotEncoder(handle_unknown='ignore', sparse_output=False)),
-    ])
-    return ColumnTransformer([
-        ('num', numeric, NUMERIC_FEATURES),
-        ('bin', 'passthrough', BINARY_FEATURES),
-        ('cat', categorical, CATEGORICAL_FEATURES + [GROUP]),
-    ], verbose_feature_names_out=False)
+class BrandPriceLevel(BaseEstimator, TransformerMixin):
+    """
+    Mức giá của brand: trung bình log(giá mỗi m²), mỗi nhóm sản phẩm tính một lần.
+    y phải là log(price). Cần các cột brand, product_group và area.
+
+    Brand có ít sản phẩm được kéo về mức chung của thị trường (smoothing càng lớn kéo càng mạnh),
+    brand chưa từng thấy nhận đúng mức chung.
+
+    Khi train, mức giá của mỗi dòng được tính từ các sản phẩm KHÁC (chia 5 phần theo sản phẩm),
+    để model không nhìn thấy giá của chính nệm đó qua feature này.
+    """
+    def __init__(self, smoothing=2):
+        self.smoothing = smoothing
+
+    def _levels(self, X, log_price_per_m2):
+        per_product = log_price_per_m2.groupby([X['brand'], X[GROUP]]).mean()
+        overall = per_product.mean()
+        by_brand = per_product.groupby(level='brand').agg(['sum', 'size'])
+        levels = (by_brand['sum'] + self.smoothing * overall) / (by_brand['size'] + self.smoothing)
+        return overall, levels
+
+    def _log_price_per_m2(self, X, y):
+        return pd.Series(np.asarray(y) - np.log(X['area'].to_numpy()), index=X.index)
+
+    def fit(self, X, y):
+        self.overall_, self.levels_ = self._levels(X, self._log_price_per_m2(X, y))
+        return self
+
+    def transform(self, X):
+        check_is_fitted(self)
+        return X['brand'].map(self.levels_).fillna(self.overall_).to_numpy().reshape(-1, 1)
+
+    def fit_transform(self, X, y):
+        target = self._log_price_per_m2(X, y)
+        out = np.zeros(len(X))
+        folds = GroupKFold(n_splits=5, shuffle=True, random_state=0)
+        for others, part in folds.split(X, groups=X[GROUP]):
+            overall, levels = self._levels(X.iloc[others], target.iloc[others])
+            out[part] = X['brand'].iloc[part].map(levels).fillna(overall)
+        self.fit(X, y)
+        return out.reshape(-1, 1)
+
+    def get_feature_names_out(self, input_features=None):
+        return ['brand_price_level']
+
+
+def build_preprocessor(numeric=NUMERIC_FEATURES, binary=BINARY_FEATURES,
+                       categorical=CATEGORICAL_FEATURES, brand_level=True, min_products=5):
+    """
+    Cột số: điền thiếu + scale. Cột phân loại: gộp nhóm hiếm + One-hot.
+    brand_level: thêm mức giá của brand. CHỈ fit trên train, với y = log(price).
+    """
+    steps = [
+        ('num', Pipeline([
+            ('impute', SimpleImputer(strategy='median')),
+            ('scale', StandardScaler()),
+        ]), list(numeric)),
+        ('bin', 'passthrough', list(binary)),
+        ('cat', Pipeline([
+            ('group_rare', RareCategoryGrouper(list(categorical), min_products=min_products)),
+            ('onehot', OneHotEncoder(handle_unknown='ignore', sparse_output=False)),
+        ]), list(categorical) + [GROUP]),
+    ]
+    if brand_level:
+        steps.append(('brand_level', Pipeline([
+            ('level', BrandPriceLevel()),
+            ('scale', StandardScaler()),
+        ]), ['brand', GROUP, 'area']))
+    return ColumnTransformer(steps, verbose_feature_names_out=False)
