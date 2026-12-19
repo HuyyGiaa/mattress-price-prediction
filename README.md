@@ -11,7 +11,7 @@
   * Giá không tăng tương ứng với kích thước: từ 1m2 lên 1m6 diện tích tăng 33% nhưng giá chỉ tăng 19%.
   * Cùng một tấm nệm, Thế Giới Giường Nệm rẻ hơn Thế Giới Nệm khoảng 12,5%.
 * **Mô hình:** so sánh Ridge, Random Forest, Extra Trees, Gradient Boosting và SVR, chia train/test theo dòng sản phẩm. SVR sau tinh chỉnh đạt **MAE 2,20 triệu đồng, MAPE 25,9%, R² = 0,72** trên các sản phẩm chưa từng thấy.
-* **Dashboard:** 3 trang Power BI (tổng quan thị trường, chọn cỡ và nơi mua, đánh giá mô hình).
+* **Dashboard:** dữ liệu và hướng dẫn dựng dashboard Power BI 3 trang (tổng quan thị trường, chọn cỡ và nơi mua, đánh giá mô hình); bản xem trước ở `dashboard/xem_truoc_dashboard.html`.
 
 ## 🛠️ 2. Công nghệ sử dụng
 * **Thu thập dữ liệu:** `Selenium`
@@ -62,7 +62,7 @@ source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Mở các notebook trong `notebooks/` và chạy theo thứ tự ở mục 3. Mỗi notebook đọc kết quả của notebook trước, nên có thể bắt đầu từ bất kỳ bước nào vì dữ liệu trung gian đã có sẵn trong `data/`.
+Mở các notebook trong `notebooks/` và chạy theo thứ tự ở mục 3. Mỗi notebook đọc kết quả của notebook trước; dữ liệu trung gian đã có sẵn trong `data/` nên có thể chạy riêng từng notebook.
 
 Dựng dashboard: xem `dashboard/HUONG_DAN_POWER_BI.md` (cần Power BI Desktop trên Windows).
 
@@ -71,6 +71,6 @@ Dựng dashboard: xem `dashboard/HUONG_DAN_POWER_BI.md` (cần Power BI Desktop 
 * **Đặc trưng:** kích thước, diện tích, thể tích, bảo hành, cột có/không cho từng vật liệu, One-hot cho thương hiệu (gộp hãng hiếm thành "Khác") và độ cứng, cùng mức giá trung bình của thương hiệu (target encoding có làm trơn, tính chéo để tránh rò rỉ).
 * **Đánh giá:** cross-validation theo nhóm sản phẩm (5 phần, lặp 5 lần), mô hình học trên log(giá); tập test chỉ dùng để chấm mô hình cuối.
 
-## 👨‍💻 6. Tác giả
-* **Nguyễn Nho Bảo Huy** - GitHub: [@nnbhuy-dev](https://github.com/nnbhuy-dev)
-* **Bùi Đức Gia Huy** - GitHub: [@HuyyGiaa](https://github.com/HuyyGiaa)
+## 👨‍💻 6. Thành viên nhóm
+* Bùi Đức Gia Huy
+* Đào Tuấn Khanh
