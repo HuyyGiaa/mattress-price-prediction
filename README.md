@@ -1,10 +1,10 @@
-# 🛏️ Phân tích và dự đoán giá nệm (Mattress Price Prediction)
+# Phân tích và dự đoán giá nệm (Mattress Price Prediction)
 
 ![Python Version](https://img.shields.io/badge/python-3.10-blue)
 
-Đồ án môn Phân tích dữ liệu (DS111.R12): phân tích giá nệm niêm yết trên 4 website bán lẻ tại Việt Nam và dự đoán giá của một tấm nệm từ kích thước, độ dày, chất liệu, thương hiệu, độ cứng và bảo hành.
+Phân tích giá nệm niêm yết trên 4 website bán lẻ tại Việt Nam và dự đoán giá của một tấm nệm từ kích thước, độ dày, chất liệu, thương hiệu, độ cứng và bảo hành.
 
-## 📖 1. Kết quả chính
+## 1. Kết quả chính
 * **Dữ liệu:** tự thu thập bằng Selenium từ *Vua Nệm, Thế Giới Nệm, Kho Nệm Tổng Hợp, Thế Giới Giường Nệm*; sau làm sạch còn 4.438 dòng giá của 437 sản phẩm, 32 thương hiệu.
 * **Thị trường:**
   * Thương hiệu tạo khoảng cách giá lớn nhất: tính theo m², Tempur đắt gấp khoảng 50 lần Acb Pro.
@@ -13,13 +13,13 @@
 * **Mô hình:** so sánh Ridge, Random Forest, Extra Trees, Gradient Boosting và SVR, chia train/test theo dòng sản phẩm. SVR sau tinh chỉnh đạt **MAE 2,20 triệu đồng, MAPE 25,9%, R² = 0,72** trên các sản phẩm chưa từng thấy.
 * **Dashboard:** dữ liệu và hướng dẫn dựng dashboard Power BI 3 trang (tổng quan thị trường, chọn cỡ và nơi mua, đánh giá mô hình); bản xem trước ở `dashboard/xem_truoc_dashboard.html`.
 
-## 🛠️ 2. Công nghệ sử dụng
+## 2. Công nghệ sử dụng
 * **Thu thập dữ liệu:** `Selenium`
 * **Xử lý & học máy:** `pandas`, `NumPy`, `scikit-learn`
 * **Trực quan hóa:** `Matplotlib`, `Seaborn`, Power BI
 * **Môi trường:** Python 3.10, Jupyter Notebook
 
-## 📂 3. Cấu trúc thư mục
+## 3. Cấu trúc thư mục
 
 ```text
 mattress-price-prediction/
@@ -52,7 +52,7 @@ mattress-price-prediction/
 └── requirements.txt
 ```
 
-## ⚙️ 4. Cài đặt và chạy
+## 4. Cài đặt và chạy
 
 Yêu cầu Python 3.10.
 
@@ -66,11 +66,11 @@ Mở các notebook trong `notebooks/` và chạy theo thứ tự ở mục 3. M�
 
 Dựng dashboard: xem `dashboard/HUONG_DAN_POWER_BI.md` (cần Power BI Desktop trên Windows).
 
-## 🧠 5. Phương pháp
+## 5. Phương pháp
 * **Chia dữ liệu theo sản phẩm:** một tấm nệm có nhiều kích thước và có thể bán trên nhiều website, nên các trang sản phẩm được gom thành 274 nhóm theo thương hiệu và tên dòng nệm rồi chia 80/20 theo nhóm, để mô hình luôn được chấm trên sản phẩm chưa từng thấy.
 * **Đặc trưng:** kích thước, diện tích, thể tích, bảo hành, cột có/không cho từng vật liệu, One-hot cho thương hiệu (gộp hãng hiếm thành "Khác") và độ cứng, cùng mức giá trung bình của thương hiệu (target encoding có làm trơn, tính chéo để tránh rò rỉ).
 * **Đánh giá:** cross-validation theo nhóm sản phẩm (5 phần, lặp 5 lần), mô hình học trên log(giá); tập test chỉ dùng để chấm mô hình cuối.
 
-## 👨‍💻 6. Thành viên nhóm
+## 6. Thành viên nhóm
 * Bùi Đức Gia Huy
 * Đào Tuấn Khanh

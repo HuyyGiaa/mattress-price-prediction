@@ -500,7 +500,7 @@ def main():
     save_to_json(all_products, OUTPUT_JSON)
 
 def test_single_product(url):
-    print(f"🔄 Đang mở trình duyệt để test link:\n{url}\n")
+    print(f"Đang mở trình duyệt để test link:\n{url}\n")
 
     options = webdriver.ChromeOptions()
     # options.add_argument("--headless") 
