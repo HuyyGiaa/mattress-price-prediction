@@ -2,7 +2,7 @@ numpy
 pandas
 scipy
 scikit-learn
-streamlit
+joblib
 selenium
 webdriver-manager
 matplotlib
