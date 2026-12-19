@@ -38,13 +38,6 @@ mattress-price-prediction/
 │   ├── eda_features.ipynb    # Kiểm tra và thử nghiệm đặc trưng
 │   ├── training.ipynb        # So sánh, tinh chỉnh và lưu mô hình
 │   └── dashboard_data.ipynb  # Xuất dữ liệu cho dashboard
-├── src/                      # Code dùng chung cho các notebook
-│   ├── cleaning.py           # Làm sạch dữ liệu
-│   ├── data_loader.py        # Tải dữ liệu
-│   ├── data_quality.py       # Kiểm tra chất lượng dữ liệu
-│   ├── preprocessing.py      # Tạo đặc trưng, chia dữ liệu, mã hóa
-│   ├── training.py           # Train và đánh giá mô hình
-│   └── dashboard.py          # Tạo bảng cho dashboard
 ├── dashboard/                # Hướng dẫn dựng Power BI, theme, bản xem trước
 ├── output/                   # Biểu đồ xuất ra từ các notebook
 ├── codebook.csv              # Từ điển dữ liệu
@@ -62,7 +55,7 @@ source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Mở các notebook trong `notebooks/` và chạy theo thứ tự ở mục 3. Mỗi notebook đọc kết quả của notebook trước; dữ liệu trung gian đã có sẵn trong `data/` nên có thể chạy riêng từng notebook.
+Mở các notebook trong `notebooks/` và chạy theo thứ tự ở mục 3. Mỗi notebook tự định nghĩa các hàm nó dùng nên không cần file `.py` nào đi kèm. Mỗi notebook đọc kết quả của notebook trước; dữ liệu trung gian đã có sẵn trong `data/` nên có thể chạy riêng từng notebook.
 
 Dựng dashboard: xem `dashboard/HUONG_DAN_POWER_BI.md` (cần Power BI Desktop trên Windows).
 
